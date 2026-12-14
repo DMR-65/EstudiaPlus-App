@@ -41,6 +41,7 @@ export interface Task {
   dueDate: string;
   priority: TaskPriority;
   status: TaskStatus;
+  estimatedMinutes: number;
 }
 
 export interface Evaluation {
@@ -54,7 +55,16 @@ export interface Evaluation {
   grade?: number;
   maxScore?: number;
   status: EvaluationStatus;
+  estimatedMinutes: number;
 }
+
+export const WEEKDAY_KEYS = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'] as const;
+export type WeekdayKey = (typeof WEEKDAY_KEYS)[number];
+
+/**
+ * Minutos disponibles por día, en orden lunes → domingo.
+ */
+export type WeeklyAvailability = number[];
 
 export interface AppData {
   version: number;
@@ -62,6 +72,7 @@ export interface AppData {
   subjects: Subject[];
   tasks: Task[];
   evaluations: Evaluation[];
+  availability: WeeklyAvailability;
 }
 
 export interface Session {
@@ -96,4 +107,35 @@ export interface CalendarEvent {
   subjectId: string;
   date: string;
   completed: boolean;
+}
+
+export type ActivityKind = 'task' | 'evaluation';
+
+export interface PlannedActivity {
+  id: string;
+  kind: ActivityKind;
+  title: string;
+  subjectId: string;
+  priority: TaskPriority;
+  dueDate: string;
+  estimatedMinutes: number;
+  allocatedMinutes: number;
+  overdue: boolean;
+}
+
+export interface TodayPlan {
+  date: string;
+  availableMinutes: number;
+  assignedMinutes: number;
+  overflowMinutes: number;
+  freeMinutes: number;
+  isHoliday: boolean;
+  holidayName?: string;
+  items: PlannedActivity[];
+}
+
+export interface Holiday {
+  date: string;
+  name: string;
+  localName?: string;
 }

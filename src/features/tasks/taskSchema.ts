@@ -1,5 +1,9 @@
 import { z } from 'zod';
 import { TASK_PRIORITIES, TASK_STATUSES } from '@/types';
+import {
+  MAX_ACTIVITY_MINUTES,
+  MIN_ACTIVITY_MINUTES,
+} from '@/utils/constants';
 
 const dateField = z
   .string()
@@ -23,11 +27,16 @@ export const taskSchema = z
     assignedDate: dateField,
     dueDate: dateField,
     priority: z.enum(TASK_PRIORITIES, {
-      errorMap: () => ({ message: 'Selecciona una prioridad.' }),
+      message: 'Selecciona una prioridad.',
     }),
     status: z.enum(TASK_STATUSES, {
-      errorMap: () => ({ message: 'Selecciona un estado.' }),
+      message: 'Selecciona un estado.',
     }),
+    estimatedMinutes: z
+      .number({ error: 'Ingresa los minutos estimados.' })
+      .int('Usa un número entero de minutos.')
+      .min(MIN_ACTIVITY_MINUTES, `Mínimo ${MIN_ACTIVITY_MINUTES} minutos.`)
+      .max(MAX_ACTIVITY_MINUTES, `Máximo ${MAX_ACTIVITY_MINUTES} minutos.`),
   })
   .refine((values) => values.dueDate >= values.assignedDate, {
     message: 'La fecha de entrega no puede ser anterior a la fecha de asignación.',

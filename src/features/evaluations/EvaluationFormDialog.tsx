@@ -43,6 +43,7 @@ function buildDefaultValues(
     maxScore: '',
     grade: '',
     status: 'programada',
+    estimatedMinutes: 60,
   };
 }
 
@@ -92,6 +93,7 @@ export function EvaluationFormDialog({
               evaluation.maxScore === undefined ? '' : String(evaluation.maxScore),
             grade: evaluation.grade === undefined ? '' : String(evaluation.grade),
             status: evaluation.status,
+            estimatedMinutes: evaluation.estimatedMinutes,
           }
         : buildDefaultValues(subjects, defaultDate),
     );
@@ -108,6 +110,7 @@ export function EvaluationFormDialog({
       maxScore: optionalNumber(values.maxScore),
       grade: values.status === 'programada' ? undefined : optionalNumber(values.grade),
       status: values.status,
+      estimatedMinutes: values.estimatedMinutes,
     });
 
     if (success) {
@@ -216,7 +219,7 @@ export function EvaluationFormDialog({
           <Box
             sx={{
               display: 'grid',
-              gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
+              gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, minmax(0, 1fr))' },
               gap: 2,
             }}
           >
@@ -232,6 +235,24 @@ export function EvaluationFormDialog({
                   helperText={errors.date?.message}
                   fullWidth
                   slotProps={{ inputLabel: { shrink: true } }}
+                />
+              )}
+            />
+            <Controller
+              name="estimatedMinutes"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  onChange={(event) => field.onChange(Number(event.target.value))}
+                  label="Minutos de estudio"
+                  type="number"
+                  error={Boolean(errors.estimatedMinutes)}
+                  helperText={
+                    errors.estimatedMinutes?.message ?? 'Tiempo para prepararla'
+                  }
+                  fullWidth
+                  slotProps={{ htmlInput: { min: 5, max: 600, step: 5 } }}
                 />
               )}
             />

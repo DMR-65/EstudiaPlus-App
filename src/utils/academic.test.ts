@@ -23,6 +23,7 @@ function createTask(overrides: Partial<Task> = {}): Task {
     dueDate: '2026-10-28',
     priority: 'media',
     status: 'pendiente',
+    estimatedMinutes: 45,
     ...overrides,
   };
 }
@@ -36,6 +37,7 @@ function createEvaluation(overrides: Partial<Evaluation> = {}): Evaluation {
     type: 'prueba',
     date: '2026-10-30',
     status: 'programada',
+    estimatedMinutes: 45,
     ...overrides,
   };
 }

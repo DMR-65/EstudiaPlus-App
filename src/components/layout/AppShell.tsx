@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Box, Container, Typography } from '@mui/material';
 import { Outlet } from 'react-router-dom';
+import { BottomNav } from '@/components/layout/BottomNav';
 import { Header } from '@/components/layout/Header';
 import { DRAWER_WIDTH, Sidebar } from '@/components/layout/Sidebar';
 
@@ -28,13 +29,14 @@ export function AppShell() {
         </Container>
         <Box
           component="footer"
-          sx={{ px: { xs: 2, md: 4 }, py: 2, textAlign: 'center' }}
+          sx={{ px: { xs: 2, md: 4 }, py: 2, textAlign: 'center', pb: { xs: 12, md: 2 } }}
         >
           <Typography variant="caption" color="text.secondary">
             Estudia+ · Datos ficticios de demostración · Guardado local
           </Typography>
         </Box>
       </Box>
+      <BottomNav />
     </Box>
   );
 }

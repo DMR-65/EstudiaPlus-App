@@ -132,7 +132,7 @@ export function Header({ onOpenMenu }: HeaderProps) {
         <Divider />
         <MenuItem onClick={handleLogout} sx={{ gap: 1.25, py: 1.1, color: 'error.main' }}>
           <LogOut size={18} />
-          Cerrar sesión
+          Salir de este dispositivo
         </MenuItem>
       </Menu>
     </Box>

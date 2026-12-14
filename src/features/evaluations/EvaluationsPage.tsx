@@ -45,6 +45,7 @@ function evaluationToDraft(evaluation: Evaluation): EvaluationDraft {
     grade: evaluation.grade,
     maxScore: evaluation.maxScore,
     status: evaluation.status,
+    estimatedMinutes: evaluation.estimatedMinutes,
   };
 }
 

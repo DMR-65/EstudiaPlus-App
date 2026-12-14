@@ -9,6 +9,7 @@ export function createMockTasks(): Task[] {
   return [
     {
       id: 'task-multiplicacion',
+      estimatedMinutes: 45,
       title: 'Resolver ejercicios de multiplicación',
       description:
         'Completar las páginas 42 y 43 del cuaderno de ejercicios y revisar las tablas del 6 al 9.',
@@ -20,6 +21,7 @@ export function createMockTasks(): Task[] {
     },
     {
       id: 'task-lectura',
+      estimatedMinutes: 40,
       title: 'Leer el capítulo 3 del libro',
       description:
         'Leer el capítulo 3 de “Las aventuras de Martina” y anotar tres ideas principales.',
@@ -31,6 +33,7 @@ export function createMockTasks(): Task[] {
     },
     {
       id: 'task-maqueta',
+      estimatedMinutes: 90,
       title: 'Preparar una maqueta del sistema solar',
       description:
         'Construir una maqueta con los ocho planetas, sus nombres y una breve descripción.',
@@ -42,6 +45,7 @@ export function createMockTasks(): Task[] {
     },
     {
       id: 'task-culturas',
+      estimatedMinutes: 60,
       title: 'Investigar las culturas originarias',
       description:
         'Buscar información sobre los pueblos originarios de Chile y preparar un resumen ilustrado.',
@@ -53,6 +57,7 @@ export function createMockTasks(): Task[] {
     },
     {
       id: 'task-vocabulario',
+      estimatedMinutes: 30,
       title: 'Practicar vocabulario de animales en inglés',
       description:
         'Repasar la lista de 15 animales y escribir una oración con cada uno de los cinco favoritos.',
@@ -64,6 +69,7 @@ export function createMockTasks(): Task[] {
     },
     {
       id: 'task-collage',
+      estimatedMinutes: 50,
       title: 'Crear un collage con materiales reciclados',
       description:
         'Diseñar un collage inspirado en la naturaleza usando papeles, tapas y revistas.',
@@ -75,6 +81,7 @@ export function createMockTasks(): Task[] {
     },
     {
       id: 'task-problemas',
+      estimatedMinutes: 45,
       title: 'Problemas de suma y resta',
       description:
         'Resolver la guía de problemas cotidianos y explicar el procedimiento de dos de ellos.',

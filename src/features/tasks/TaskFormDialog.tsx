@@ -32,6 +32,7 @@ function buildDefaultValues(subjects: Subject[], defaultDate?: string): TaskForm
     dueDate: defaultDate ?? addDaysToDateOnly(today, 3),
     priority: 'media',
     status: 'pendiente',
+    estimatedMinutes: 45,
   };
 }
 
@@ -69,6 +70,7 @@ export function TaskFormDialog({
             dueDate: task.dueDate,
             priority: task.priority,
             status: task.status,
+            estimatedMinutes: task.estimatedMinutes,
           }
         : buildDefaultValues(subjects, defaultDate),
     );
@@ -193,7 +195,7 @@ export function TaskFormDialog({
           <Box
             sx={{
               display: 'grid',
-              gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
+              gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, minmax(0, 1fr))' },
               gap: 2,
             }}
           >
@@ -215,6 +217,22 @@ export function TaskFormDialog({
                     </MenuItem>
                   ))}
                 </TextField>
+              )}
+            />
+            <Controller
+              name="estimatedMinutes"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  onChange={(event) => field.onChange(Number(event.target.value))}
+                  label="Minutos estimados"
+                  type="number"
+                  error={Boolean(errors.estimatedMinutes)}
+                  helperText={errors.estimatedMinutes?.message ?? 'Tiempo de trabajo'}
+                  fullWidth
+                  slotProps={{ htmlInput: { min: 5, max: 600, step: 5 } }}
+                />
               )}
             />
             <Controller

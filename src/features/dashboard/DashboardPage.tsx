@@ -5,6 +5,7 @@ import {
   Card,
   Chip,
   IconButton,
+  LinearProgress,
   Stack,
   Typography,
 } from '@mui/material';
@@ -24,14 +25,6 @@ import {
   ListTodo,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Cell,
-  Legend,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-} from 'recharts';
 import { EmptyState } from '@/components/common/EmptyState';
 import { PageHeader } from '@/components/common/PageHeader';
 import { SectionCard } from '@/components/common/SectionCard';
@@ -110,10 +103,8 @@ export function DashboardPage() {
     .slice(0, 4);
 
   const completedTasks = tasks.length - pendingTasks;
-  const chartData = [
-    { name: 'Completadas', value: completedTasks, color: '#16A34A' },
-    { name: 'Pendientes', value: pendingTasks, color: '#F59E0B' },
-  ];
+  const completionRate =
+    tasks.length === 0 ? 0 : Math.round((completedTasks / tasks.length) * 100);
 
   const firstName = student.name.split(' ')[0] ?? student.name;
 
@@ -380,46 +371,48 @@ export function DashboardPage() {
               description="Registra tus primeras tareas para ver tu progreso."
             />
           ) : (
-            <Box sx={{ position: 'relative' }}>
-              <ResponsiveContainer width="100%" height={240}>
-                <PieChart>
-                  <Pie
-                    data={chartData}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={62}
-                    outerRadius={90}
-                    paddingAngle={3}
-                    strokeWidth={0}
-                  >
-                    {chartData.map((entry) => (
-                      <Cell key={entry.name} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                  <Legend iconType="circle" iconSize={9} />
-                </PieChart>
-              </ResponsiveContainer>
-              <Box
-                sx={{
-                  position: 'absolute',
-                  top: 89,
-                  left: 0,
-                  right: 0,
-                  textAlign: 'center',
-                  pointerEvents: 'none',
-                }}
-              >
-                <Typography variant="h5" sx={{ fontWeight: 800 }}>
-                  {tasks.length}
-                </Typography>
+            <Stack spacing={2.25}>
+              <Box>
+                <Stack direction="row" justifyContent="space-between" alignItems="baseline">
+                  <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
+                    Tareas completadas
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 800 }}>
+                    {completedTasks} de {tasks.length}
+                  </Typography>
+                </Stack>
+                <LinearProgress
+                  variant="determinate"
+                  value={completionRate}
+                  color="success"
+                  aria-label={`${completionRate}% de tareas completadas`}
+                  sx={{ mt: 0.75, height: 10, borderRadius: 99 }}
+                />
                 <Typography variant="caption" color="text.secondary">
-                  tareas
+                  {completionRate}% del total
                 </Typography>
               </Box>
-            </Box>
+              <Box>
+                <Stack direction="row" justifyContent="space-between" alignItems="baseline">
+                  <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
+                    Tareas pendientes
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 800 }}>
+                    {pendingTasks} de {tasks.length}
+                  </Typography>
+                </Stack>
+                <LinearProgress
+                  variant="determinate"
+                  value={tasks.length === 0 ? 0 : 100 - completionRate}
+                  color="warning"
+                  aria-label={`${tasks.length === 0 ? 0 : 100 - completionRate}% de tareas pendientes`}
+                  sx={{ mt: 0.75, height: 10, borderRadius: 99 }}
+                />
+                <Typography variant="caption" color="text.secondary">
+                  {overdueTasks > 0 ? `${overdueTasks} vencidas requieren atención` : 'Sin atrasos'}
+                </Typography>
+              </Box>
+            </Stack>
           )}
         </SectionCard>
 

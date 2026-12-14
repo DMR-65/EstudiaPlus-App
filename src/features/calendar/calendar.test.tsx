@@ -77,7 +77,8 @@ describe('calendario académico', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
-    await user.click(screen.getByRole('button', { name: 'Calendario' }));
+    const sidebar = screen.getByRole('navigation', { name: 'Navegación principal' });
+    await user.click(within(sidebar).getByRole('button', { name: 'Calendario' }));
 
     expect(
       (await screen.findAllByText('Tarea creada desde el calendario')).length,

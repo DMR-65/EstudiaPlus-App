@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Calidad, pruebas y build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Pruebas con reporte JSON
+        run: npm run test:json
+
+      - name: Build de producción
+        run: npm run build
+
+      - name: Auditoría de dependencias
+        run: npm run audit
+
+      - name: Generar anexo
+        run: npm run docs:annex
+
+      - name: Publicar artefactos
+        uses: actions/upload-artifact@v4
+        with:
+          name: estudia-plus-ev3
+          path: |
+            dist
+            docs/anexo-ev3.html
+            docs/qa/ejecucion.json
+          if-no-files-found: warn
+
+  docker:
+    name: Docker con servicio de datos
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construir y levantar la aplicación
+        run: docker compose up -d --build
+
+      - name: Esperar healthchecks
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://localhost:8080/healthz; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+
+      - name: Verificar feriados a través de nginx
+        run: |
+          curl -fsS http://localhost:8080/api/feriados/2026/CL | head -c 200
+
+      - name: Detener contenedores
+        if: always()
+        run: docker compose down -v

@@ -2,8 +2,9 @@ import {
   BookOpen,
   CalendarDays,
   ClipboardCheck,
-  Home,
+  LayoutDashboard,
   ListTodo,
+  Sun,
   UserRound,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -15,7 +16,8 @@ export interface NavigationItem {
 }
 
 export const navigationItems: NavigationItem[] = [
-  { label: 'Inicio', path: '/', icon: Home },
+  { label: 'Hoy', path: '/hoy', icon: Sun },
+  { label: 'Panel', path: '/dashboard', icon: LayoutDashboard },
   { label: 'Perfil del estudiante', path: '/perfil', icon: UserRound },
   { label: 'Asignaturas', path: '/asignaturas', icon: BookOpen },
   { label: 'Tareas', path: '/tareas', icon: ListTodo },
@@ -23,10 +25,17 @@ export const navigationItems: NavigationItem[] = [
   { label: 'Calendario', path: '/calendario', icon: CalendarDays },
 ];
 
+export const mobileNavigationItems: NavigationItem[] = [
+  { label: 'Hoy', path: '/hoy', icon: Sun },
+  { label: 'Tareas', path: '/tareas', icon: ListTodo },
+  { label: 'Calendario', path: '/calendario', icon: CalendarDays },
+  { label: 'Perfil', path: '/perfil', icon: UserRound },
+];
+
 export function getSectionTitle(pathname: string): string {
   const item = [...navigationItems]
     .sort((a, b) => b.path.length - a.path.length)
-    .find((entry) => (entry.path === '/' ? pathname === '/' : pathname.startsWith(entry.path)));
+    .find((entry) => pathname.startsWith(entry.path));
 
   return item?.label ?? 'Estudia+';
 }

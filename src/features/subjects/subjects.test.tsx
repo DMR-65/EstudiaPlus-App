@@ -95,6 +95,7 @@ describe('gestión de asignaturas', () => {
       dueDate: '2026-10-30',
       priority: 'media',
       status: 'pendiente',
+      estimatedMinutes: 30,
     });
     appData.evaluations.push({
       id: 'eval-musica',
@@ -104,6 +105,7 @@ describe('gestión de asignaturas', () => {
       type: 'exposicion',
       date: '2026-11-02',
       status: 'programada',
+      estimatedMinutes: 60,
     });
 
     renderApp('/asignaturas', { appData });

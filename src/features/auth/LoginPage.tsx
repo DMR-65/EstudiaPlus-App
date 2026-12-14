@@ -3,9 +3,6 @@ import {
   Button,
   Card,
   CardContent,
-  Checkbox,
-  FormControlLabel,
-  IconButton,
   InputAdornment,
   Stack,
   TextField,
@@ -15,14 +12,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import {
   BookOpenCheck,
   CalendarCheck2,
-  Eye,
-  EyeOff,
-  LockKeyhole,
-  Mail,
-  Sparkles,
+  ShieldCheck,
   Target,
+  UserRound,
 } from 'lucide-react';
-import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Logo } from '@/components/common/Logo';
@@ -37,22 +30,20 @@ const features = [
     description: 'Organiza materias, docentes y colores en un solo lugar.',
   },
   {
-    icon: CalendarCheck2,
-    title: 'Tareas y evaluaciones sin sorpresas',
-    description: 'Revisa fechas, prioridades y recordatorios de tu semana.',
+    icon: Target,
+    title: 'Un plan realista para hoy',
+    description: 'Estudia+ reparte tus minutos disponibles entre lo más urgente.',
   },
   {
-    icon: Target,
-    title: 'Sigue tu progreso académico',
-    description: 'Consulta tus notas y detecta lo que necesitas reforzar.',
+    icon: CalendarCheck2,
+    title: 'Tareas y evaluaciones sin sorpresas',
+    description: 'Revisa fechas, prioridades y feriados de tu semana.',
   },
 ];
 
 export function LoginPage() {
   const { isAuthenticated, login } = useAuth();
   const navigate = useNavigate();
-  const [showPassword, setShowPassword] = useState(false);
-  const [remember, setRemember] = useState(true);
 
   const {
     control,
@@ -60,7 +51,7 @@ export function LoginPage() {
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { username: '', password: '' },
+    defaultValues: { displayName: '' },
     mode: 'onTouched',
   });
 
@@ -69,7 +60,7 @@ export function LoginPage() {
   }
 
   const onSubmit = (values: LoginFormValues) => {
-    login(values.username, remember);
+    login(values.displayName, true);
     navigate('/', { replace: true });
   };
 
@@ -100,94 +91,47 @@ export function LoginPage() {
               <Box sx={{ display: { xs: 'none', md: 'block' }, mb: 3 }}>
                 <Logo size={44} />
               </Box>
-              <Typography variant="h4" component="h1" sx={{ fontSize: { xs: '1.7rem', sm: '2rem' } }}>
+              <Typography
+                variant="h4"
+                component="h1"
+                sx={{ fontSize: { xs: '1.7rem', sm: '2rem' } }}
+              >
                 Bienvenido a Estudia+
               </Typography>
               <Typography variant="body1" color="text.secondary" sx={{ mt: 0.75, mb: 3 }}>
-                Organiza tus estudios en un solo lugar
+                Crea tu perfil local para organizar tus estudios
               </Typography>
 
               <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
                 <Stack spacing={2}>
                   <Controller
-                    name="username"
+                    name="displayName"
                     control={control}
                     render={({ field }) => (
                       <TextField
                         {...field}
-                        id="login-username"
-                        label="Usuario o correo electrónico"
-                        placeholder="martina.gonzalez@example.com"
-                        autoComplete="username"
+                        id="profile-display-name"
+                        label="Nombre para tu perfil local"
+                        placeholder="Ej. Martina"
+                        autoComplete="nickname"
                         autoFocus
                         fullWidth
-                        error={Boolean(errors.username)}
-                        helperText={errors.username?.message}
+                        error={Boolean(errors.displayName)}
+                        helperText={
+                          errors.displayName?.message ??
+                          'Se usa para saludarte dentro de la aplicación.'
+                        }
                         slotProps={{
                           input: {
                             startAdornment: (
                               <InputAdornment position="start">
-                                <Mail size={18} color="#64748B" />
+                                <UserRound size={18} color="#64748B" />
                               </InputAdornment>
                             ),
                           },
                         }}
                       />
                     )}
-                  />
-
-                  <Controller
-                    name="password"
-                    control={control}
-                    render={({ field }) => (
-                      <TextField
-                        {...field}
-                        id="login-password"
-                        label="Contraseña"
-                        type={showPassword ? 'text' : 'password'}
-                        autoComplete="current-password"
-                        fullWidth
-                        error={Boolean(errors.password)}
-                        helperText={errors.password?.message}
-                        slotProps={{
-                          input: {
-                            startAdornment: (
-                              <InputAdornment position="start">
-                                <LockKeyhole size={18} color="#64748B" />
-                              </InputAdornment>
-                            ),
-                            endAdornment: (
-                              <InputAdornment position="end">
-                                <IconButton
-                                  onClick={() => setShowPassword((current) => !current)}
-                                  edge="end"
-                                  aria-label={
-                                    showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'
-                                  }
-                                >
-                                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                                </IconButton>
-                              </InputAdornment>
-                            ),
-                          },
-                        }}
-                      />
-                    )}
-                  />
-
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={remember}
-                        onChange={(event) => setRemember(event.target.checked)}
-                        size="small"
-                      />
-                    }
-                    label={
-                      <Typography variant="body2" color="text.secondary">
-                        Mantener mi sesión en este dispositivo
-                      </Typography>
-                    }
                   />
 
                   <Button
@@ -198,7 +142,7 @@ export function LoginPage() {
                     disabled={isSubmitting}
                     sx={{ mt: 0.5, py: 1.25 }}
                   >
-                    Ingresar
+                    Entrar con mi perfil local
                   </Button>
                 </Stack>
               </Box>
@@ -213,10 +157,15 @@ export function LoginPage() {
                 }}
               >
                 <Stack direction="row" spacing={1} alignItems="flex-start">
-                  <Sparkles size={17} color="#2563EB" style={{ marginTop: 2, flexShrink: 0 }} />
+                  <ShieldCheck
+                    size={17}
+                    color="#2563EB"
+                    style={{ marginTop: 2, flexShrink: 0 }}
+                  />
                   <Typography variant="body2" color="text.secondary">
-                    Ingresa cualquier usuario y contraseña para continuar. Esta es una
-                    demostración con datos ficticios y sin autenticación real.
+                    Este perfil no es una cuenta ni una autenticación real: no pedimos
+                    contraseña. Tus datos de demostración se guardan solo en este
+                    navegador.
                   </Typography>
                 </Stack>
               </Box>
@@ -303,7 +252,10 @@ export function LoginPage() {
                     <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
                       {feature.title}
                     </Typography>
-                    <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.72)', mt: 0.25 }}>
+                    <Typography
+                      variant="body2"
+                      sx={{ color: 'rgba(255,255,255,0.72)', mt: 0.25 }}
+                    >
                       {feature.description}
                     </Typography>
                   </Box>

@@ -20,7 +20,7 @@ export const studentSchema = z.object({
     .trim()
     .min(3, 'Ingresa el nombre del apoderado.')
     .max(80, 'Máximo 80 caracteres.'),
-  shift: z.enum(SHIFTS, { errorMap: () => ({ message: 'Selecciona una jornada.' }) }),
+  shift: z.enum(SHIFTS, { message: 'Selecciona una jornada.' }),
 });
 
 export type StudentFormValues = z.infer<typeof studentSchema>;

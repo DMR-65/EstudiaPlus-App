@@ -1,0 +1,270 @@
+{
+  "proyecto": "Estudia+",
+  "entrega": "EV3",
+  "fechaFijacion": "2026-12-14",
+  "nota": "Plan fijado antes de ejecutar la auditoría. Los resultados se actualizan en docs/qa/ejecucion.json.",
+  "tipos": [
+    "unitaria",
+    "integracion",
+    "extremo a extremo / manual",
+    "responsiva / usabilidad",
+    "seguridad"
+  ],
+  "casos": [
+    {
+      "id": "TC-01",
+      "titulo": "planificarHoy reparte los minutos disponibles según prioridad y vencimiento",
+      "tipo": "unitaria",
+      "requisito": "RF-PLAN-01: la pantalla Hoy propone actividades con minutos asignados.",
+      "control": "A.8.29",
+      "datos": "Disponibilidad de 120 min; una tarea vencida de 60 min y una evaluación futura de 90 min.",
+      "pasos": [
+        "Invocar planificarHoy con la fecha, actividades y disponibilidad indicadas.",
+        "Revisar el orden, los minutos asignados y el total planificado."
+      ],
+      "esperado": "La actividad vencida aparece primero, la suma asignada no supera 120 min y el excedente queda informado.",
+      "automatizada": true,
+      "archivo": "src/features/planner/planner.test.ts"
+    },
+    {
+      "id": "TC-02",
+      "titulo": "Sin disponibilidad no se asigna tiempo y todo queda como excedente",
+      "tipo": "unitaria",
+      "requisito": "RF-PLAN-01: casos límite de disponibilidad.",
+      "control": "A.8.29",
+      "datos": "Disponibilidad de 0 min y dos actividades pendientes.",
+      "pasos": [
+        "Invocar planificarHoy con disponibilidad cero.",
+        "Verificar minutos asignados y excedente."
+      ],
+      "esperado": "Cada actividad recibe 0 minutos, el plan queda vacío y el excedente equivale al total pendiente.",
+      "automatizada": true,
+      "archivo": "src/features/planner/planner.test.ts"
+    },
+    {
+      "id": "TC-03",
+      "titulo": "Una actividad vencida recibe prioridad y minutos completos",
+      "tipo": "unitaria",
+      "requisito": "RF-PLAN-01: actividades vencidas primero.",
+      "control": "A.8.29",
+      "datos": "Disponibilidad de 60 min; tarea vencida de 45 min y tarea futura de 45 min.",
+      "pasos": [
+        "Invocar planificarHoy.",
+        "Comprobar el orden y los minutos asignados."
+      ],
+      "esperado": "La tarea vencida se planifica primero con sus 45 min; la futura recibe como máximo los 15 min restantes.",
+      "automatizada": true,
+      "archivo": "src/features/planner/planner.test.ts"
+    },
+    {
+      "id": "TC-04",
+      "titulo": "Más minutos pendientes que disponibles genera excedente visible",
+      "tipo": "unitaria",
+      "requisito": "RF-PLAN-01: gestión del exceso de trabajo.",
+      "control": "A.8.29",
+      "datos": "Disponibilidad de 30 min y actividades por 180 min.",
+      "pasos": [
+        "Invocar planificarHoy.",
+        "Sumar minutos asignados y comparar con el excedente."
+      ],
+      "esperado": "Se asignan 30 min como máximo y el excedente es mayor que cero.",
+      "automatizada": true,
+      "archivo": "src/features/planner/planner.test.ts"
+    },
+    {
+      "id": "TC-05",
+      "titulo": "En feriado el planificador no asigna estudio",
+      "tipo": "unitaria",
+      "requisito": "RF-PLAN-02: integración de feriados con fetch.",
+      "control": "A.8.29",
+      "datos": "Fecha marcada como feriado y disponibilidad de 120 min.",
+      "pasos": [
+        "Invocar planificarHoy con la lista de feriados.",
+        "Revisar el indicador de feriado y los minutos asignados."
+      ],
+      "esperado": "isHoliday es verdadero, la disponibilidad efectiva es 0 y no hay actividades planificadas.",
+      "automatizada": true,
+      "archivo": "src/features/planner/planner.test.ts"
+    },
+    {
+      "id": "TC-06",
+      "titulo": "El esquema Zod rechaza minutos estimados inválidos",
+      "tipo": "unitaria",
+      "requisito": "RF-PLAN-03: minutos estimados con validación.",
+      "control": "A.8.29",
+      "datos": "Minutos negativos, cero, texto y valor mayor a 1440.",
+      "pasos": [
+        "Validar cada valor con minutesSchema.",
+        "Revisar el resultado de la validación."
+      ],
+      "esperado": "Solo se aceptan enteros entre 1 y 1440; el resto produce un mensaje comprensible.",
+      "automatizada": true,
+      "archivo": "src/features/planner/plannerSchema.test.ts"
+    },
+    {
+      "id": "TC-07",
+      "titulo": "Hoy muestra el plan y el feriado cuando el fetch responde",
+      "tipo": "integracion",
+      "requisito": "RF-PLAN-02 y RF-DATOS-01: estados de la vista con datos remotos.",
+      "control": "A.8.29",
+      "datos": "Fetch simulado con feriados de Chile y actividades de demostración.",
+      "pasos": [
+        "Renderizar /hoy con el fetch resuelto.",
+        "Revisar el plan, la disponibilidad y el aviso de feriado."
+      ],
+      "esperado": "Se muestran los minutos disponibles, las actividades y el feriado sin errores de consola.",
+      "automatizada": true,
+      "archivo": "src/features/today/TodayPage.test.tsx"
+    },
+    {
+      "id": "TC-08",
+      "titulo": "Hoy muestra estado de carga mientras consulta feriados",
+      "tipo": "integracion",
+      "requisito": "RF-DATOS-01: estado de carga.",
+      "control": "A.8.29",
+      "datos": "Fetch pendiente sin resolver.",
+      "pasos": [
+        "Renderizar /hoy con el fetch en curso.",
+        "Buscar el indicador de carga accesible."
+      ],
+      "esperado": "Se muestra un estado de carga comprensible y la vista no bloquea el resto del contenido.",
+      "automatizada": true,
+      "archivo": "src/features/today/TodayPage.test.tsx"
+    },
+    {
+      "id": "TC-09",
+      "titulo": "Un error 401 o 500 de feriados se informa de forma comprensible",
+      "tipo": "integracion",
+      "requisito": "RNF-01: mensajes ante fallo de red, 401 o 500.",
+      "control": "A.8.29",
+      "datos": "Respuestas simuladas 401 y 500.",
+      "pasos": [
+        "Renderizar /hoy con cada respuesta.",
+        "Revisar el mensaje y el botón de reintento."
+      ],
+      "esperado": "El usuario ve un mensaje específico y puede reintentar; el plan local sigue disponible.",
+      "automatizada": true,
+      "archivo": "src/services/holidays.service.test.ts"
+    },
+    {
+      "id": "TC-10",
+      "titulo": "La disponibilidad semanal se guarda y alimenta el plan",
+      "tipo": "integracion",
+      "requisito": "RF-PLAN-03: disponibilidad semanal.",
+      "control": "A.8.13",
+      "datos": "Disponibilidad de 90 min para el día actual.",
+      "pasos": [
+        "Abrir el editor de disponibilidad en Hoy.",
+        "Guardar 90 minutos y volver a cargar la aplicación."
+      ],
+      "esperado": "El valor persiste en localStorage y planificarHoy lo usa como disponibilidad del día.",
+      "automatizada": true,
+      "archivo": "src/features/today/TodayPage.test.tsx"
+    },
+    {
+      "id": "TC-11",
+      "titulo": "El respaldo exporta e importa los datos validados",
+      "tipo": "integracion",
+      "requisito": "RNF-02 / A.8.13: respaldo de la información.",
+      "control": "A.8.13",
+      "datos": "Archivo JSON válido y archivo JSON corrupto.",
+      "pasos": [
+        "Exportar el respaldo desde Perfil.",
+        "Importar el respaldo válido y luego uno inválido."
+      ],
+      "esperado": "El respaldo válido restaura los datos; el inválido se rechaza con mensaje sin borrar la información actual.",
+      "automatizada": true,
+      "archivo": "src/services/backup.service.test.ts"
+    },
+    {
+      "id": "TC-12",
+      "titulo": "A 360 px aparece la barra inferior y el calendario abre en agenda",
+      "tipo": "responsiva / usabilidad",
+      "requisito": "RNF-03: navegación móvil y calendario por defecto.",
+      "control": "A.8.29",
+      "datos": "viewport de 360 px de ancho.",
+      "pasos": [
+        "Configurar window.innerWidth en 360.",
+        "Renderizar / y /calendario."
+      ],
+      "esperado": "Se muestra la navegación inferior y la vista de agenda está seleccionada por defecto.",
+      "automatizada": true,
+      "archivo": "src/features/app/AppShell.responsive.test.tsx"
+    },
+    {
+      "id": "TC-13",
+      "titulo": "El perfil local no guarda contraseñas y el cierre limpia la sesión",
+      "tipo": "seguridad",
+      "requisito": "RNF-04 / P3: minimización de datos.",
+      "control": "A.5.15 y A.5.34",
+      "datos": "Perfil local con nombre de estudiante.",
+      "pasos": [
+        "Registrar un perfil local.",
+        "Inspeccionar localStorage y cerrar sesión."
+      ],
+      "esperado": "No existe campo de contraseña en localStorage y la sesión desaparece al salir.",
+      "automatizada": true,
+      "archivo": "src/features/auth/auth.test.tsx"
+    },
+    {
+      "id": "TC-14",
+      "titulo": "npm audit no reporta avisos altos ni críticos",
+      "tipo": "seguridad",
+      "requisito": "A.8.8: gestión de vulnerabilidades técnicas.",
+      "control": "A.8.8",
+      "datos": "package-lock.json actualizado.",
+      "pasos": [
+        "Ejecutar npm audit.",
+        "Registrar la salida y el tratamiento de cada aviso."
+      ],
+      "esperado": "0 avisos altos y 0 críticos; cualquier aviso restante queda aceptado con justificación.",
+      "automatizada": false,
+      "archivo": "docs/qa/evidencias/npm-audit.txt"
+    },
+    {
+      "id": "TC-15",
+      "titulo": "Lighthouse móvil cumple los umbrales sobre el build de producción",
+      "tipo": "responsiva / usabilidad",
+      "requisito": "RNF-03: accesibilidad y rendimiento.",
+      "control": "A.8.29",
+      "datos": "npm run build y npm run preview; Lighthouse en modo móvil.",
+      "pasos": [
+        "Ejecutar el build de producción.",
+        "Abrir Lighthouse móvil sobre la vista Hoy y guardar capturas."
+      ],
+      "esperado": "Accesibilidad >= 90, Buenas prácticas >= 90 y Rendimiento >= 80.",
+      "automatizada": false,
+      "archivo": "docs/evidencias/lighthouse.html"
+    },
+    {
+      "id": "TC-16",
+      "titulo": "DevTools no muestra secretos ni datos sensibles en red o almacenamiento",
+      "tipo": "seguridad",
+      "requisito": "A.8.15 y A.5.34: registro y privacidad.",
+      "control": "A.8.15 y A.5.34",
+      "datos": "Build de producción en ejecución local.",
+      "pasos": [
+        "Abrir DevTools > Network y Storage.",
+        "Revisar solicitudes, cabeceras, cookies y localStorage."
+      ],
+      "esperado": "No hay tokens, contraseñas ni claves; solo datos académicos ficticios y la preferencia de perfil local.",
+      "automatizada": false,
+      "archivo": "docs/qa/evidencias/devtools.md"
+    },
+    {
+      "id": "TC-17",
+      "titulo": "Las vistas no desbordan horizontalmente a 360, 768 y 1280 px",
+      "tipo": "responsiva / usabilidad",
+      "requisito": "RNF-03: layout responsivo mobile-first.",
+      "control": "A.8.29",
+      "datos": "Build de producción en los tres anchos.",
+      "pasos": [
+        "Recorrer Hoy, Asignaturas, Tareas, Evaluaciones, Calendario y Perfil.",
+        "Medir el ancho del documento y revisar capturas."
+      ],
+      "esperado": "Ninguna vista produce scroll horizontal del body; las tablas o calendarios usan scroll propio.",
+      "automatizada": false,
+      "archivo": "docs/evidencias/responsive.md"
+    }
+  ]
+}

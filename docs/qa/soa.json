@@ -1,0 +1,82 @@
+{
+  "proyecto": "Estudia+",
+  "entrega": "EV3",
+  "marco": "ISO/IEC 27001:2022, Anexo A",
+  "fechaFijacion": "2026-12-14",
+  "alcance": "Aplicación web responsiva Estudia+ (frontend React + build servido por nginx + servicio de datos de feriados). Datos académicos ficticios almacenados en el navegador.",
+  "controles": [
+    {
+      "codigo": "A.5.17",
+      "titulo": "Información de autenticación",
+      "aplica": false,
+      "justificacion": "La aplicación no implementa autenticación real ni almacena contraseñas. El acceso se rotula como «perfil local» y solo guarda un nombre visible para el usuario del dispositivo. Se excluye para no simular un control de seguridad inexistente.",
+      "evidencia": "src/features/auth/LoginPage.tsx, src/services/auth.repository.ts",
+      "resultado": "excluido",
+      "observacion": "No aplica: el perfil local no usa contraseña ni autenticación real."
+    },
+    {
+      "codigo": "A.5.15",
+      "titulo": "Control de acceso",
+      "aplica": true,
+      "justificacion": "El perfil local separa visualmente el uso de la aplicación, pero no impide que otra persona con acceso físico al navegador lea localStorage. Se mitiga con cierre de sesión, aviso de equipo compartido y exportación de respaldo.",
+      "evidencia": "src/features/auth/ProtectedRoute.tsx, src/features/auth/AuthContext.tsx",
+      "resultado": "conformidad",
+      "observacion": "Verificado: el perfil local no guarda contraseñas y «Salir de este dispositivo» elimina la sesión. Riesgo residual aceptado: acceso físico al navegador."
+    },
+    {
+      "codigo": "A.8.24",
+      "titulo": "Uso de criptografía",
+      "aplica": true,
+      "justificacion": "No se cifran los datos en reposo: viven en localStorage en texto claro. Para datos académicos ficticios se acepta el riesgo; si se usaran datos personales reales habría que cifrar o migrar a un backend con control de acceso.",
+      "evidencia": "src/services/local-storage.service.ts",
+      "resultado": "conformidad con observación",
+      "observacion": "Los datos académicos ficticios se guardan en texto claro en localStorage. Se acepta el riesgo para la demo; con datos reales se requeriría cifrado o backend con control de acceso."
+    },
+    {
+      "codigo": "A.8.13",
+      "titulo": "Respaldo de la información",
+      "aplica": true,
+      "justificacion": "La aplicación ofrece exportación e importación de un respaldo JSON validado con comprobaciones de estructura y migración, de modo que el usuario puede conservar sus datos si limpia el navegador o cambia de equipo.",
+      "evidencia": "src/services/backup.service.ts, src/features/student-profile/ProfilePage.tsx",
+      "resultado": "conformidad",
+      "observacion": "Exportación e importación JSON validadas con comprobaciones de estructura; el respaldo inválido se rechaza sin borrar los datos actuales."
+    },
+    {
+      "codigo": "A.8.8",
+      "titulo": "Gestión de vulnerabilidades técnicas",
+      "aplica": true,
+      "justificacion": "Se ejecuta npm audit, se actualizan dependencias y se integra la revisión en CI. Todo aviso alto o crítico debe quedar corregido o aceptado con justificación y responsable.",
+      "evidencia": "package.json, package-lock.json, .github/workflows/ci.yml",
+      "resultado": "conformidad",
+      "observacion": "npm audit: 0 vulnerabilidades. CI ejecuta lint, typecheck, pruebas, build y audit."
+    },
+    {
+      "codigo": "A.8.29",
+      "titulo": "Pruebas de seguridad",
+      "aplica": true,
+      "justificacion": "El plan de pruebas cubre pruebas unitarias, de integración, responsivas, de seguridad y manuales; se miden accesibilidad y rendimiento con Lighthouse móvil sobre el build de producción.",
+      "evidencia": "docs/qa/plan-pruebas.json, src/**/*.test.ts(x)",
+      "resultado": "conformidad",
+      "observacion": "47/47 pruebas automatizadas en verde, prueba responsiva a 360 px y Lighthouse móvil: rendimiento 91, accesibilidad 93, buenas prácticas 96."
+    },
+    {
+      "codigo": "A.5.34",
+      "titulo": "Privacidad y protección de datos personales",
+      "aplica": true,
+      "justificacion": "La arquitectura es local-first: los datos no se envían a un servidor y los datos de demostración son ficticios. El único fetch externo consulta feriados públicos sin enviar información del estudiante.",
+      "evidencia": "src/services/holidays.service.ts, src/services/local-storage.service.ts, README.md",
+      "resultado": "conformidad",
+      "observacion": "Arquitectura local-first; el único fetch externo consulta feriados públicos sin enviar datos del estudiante. Datos de demostración ficticios."
+    },
+    {
+      "codigo": "A.8.9",
+      "titulo": "Gestión de la configuración",
+      "aplica": true,
+      "justificacion": "La configuración se separa en variables de entorno versionadas en .env.example; Docker fija versiones de imagen, usa usuario no root y healthchecks, y el compose separa aplicación y datos.",
+      "evidencia": "Dockerfile, compose.yaml, .env.example, nginx.conf",
+      "resultado": "conformidad",
+      "observacion": "Dockerfile multi-etapa con nginx no root, compose con web/data, healthchecks, read-only, cap_drop y .env.example versionado. Validado con docker compose up."
+    }
+  ],
+  "fechaEjecucion": "2026-12-14"
+}

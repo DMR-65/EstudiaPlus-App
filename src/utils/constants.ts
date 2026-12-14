@@ -3,10 +3,32 @@ import type {
   EvaluationType,
   TaskPriority,
   TaskStatus,
+  WeeklyAvailability,
 } from '@/types';
 
 export const APP_NAME = 'Estudia+';
 export const TIME_ZONE = 'America/Santiago';
+
+export const DEFAULT_AVAILABILITY: WeeklyAvailability = [120, 120, 120, 120, 120, 90, 30];
+export const WEEKDAY_LABELS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+export const WEEKDAY_FULL_LABELS = [
+  'lunes',
+  'martes',
+  'miércoles',
+  'jueves',
+  'viernes',
+  'sábado',
+  'domingo',
+];
+export const MAX_DAILY_MINUTES = 1440;
+export const MIN_ACTIVITY_MINUTES = 5;
+export const MAX_ACTIVITY_MINUTES = 600;
+
+export const PRIORITY_WEIGHT: Record<TaskPriority, number> = {
+  baja: 1,
+  media: 1.25,
+  alta: 1.5,
+};
 
 export const SUBJECT_COLORS = [
   '#2563EB',

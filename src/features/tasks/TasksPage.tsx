@@ -44,6 +44,7 @@ function taskToDraft(task: Task): TaskDraft {
     dueDate: task.dueDate,
     priority: task.priority,
     status: task.status,
+    estimatedMinutes: task.estimatedMinutes,
   };
 }
 

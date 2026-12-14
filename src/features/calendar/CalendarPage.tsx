@@ -14,6 +14,8 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import {
   CalendarDays,
   CalendarRange,
@@ -48,10 +50,12 @@ import { getTodayInSantiago, parseDateOnly, toDateOnly } from '@/utils/dates';
 export function CalendarPage() {
   const navigate = useNavigate();
   const { data } = useAppData();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const todayKey = getTodayInSantiago();
   const todayDate = useMemo(() => parseDateOnly(todayKey), [todayKey]);
 
-  const [view, setView] = useState<CalendarView>('mes');
+  const [view, setView] = useState<CalendarView>(() => (isMobile ? 'agenda' : 'mes'));
   const [currentDate, setCurrentDate] = useState<Date>(todayDate);
   const [selectedDate, setSelectedDate] = useState<Date>(todayDate);
   const [subjectFilter, setSubjectFilter] = useState('all');

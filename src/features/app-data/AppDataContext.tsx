@@ -11,6 +11,7 @@ import type {
   SubjectDraft,
   Task,
   TaskDraft,
+  WeeklyAvailability,
 } from '@/types';
 import { createId } from '@/utils/id';
 
@@ -26,6 +27,8 @@ interface AppDataContextValue {
   updateEvaluation: (id: string, draft: EvaluationDraft) => boolean;
   deleteEvaluation: (id: string) => boolean;
   updateStudent: (student: StudentDraft) => boolean;
+  updateAvailability: (availability: WeeklyAvailability) => boolean;
+  replaceData: (nextData: AppData) => boolean;
   restoreDemoData: () => boolean;
 }
 
@@ -146,6 +149,16 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     [commit, data],
   );
 
+  const updateAvailability = useCallback(
+    (availability: WeeklyAvailability) => commit({ ...data, availability }),
+    [commit, data],
+  );
+
+  const replaceData = useCallback(
+    (nextData: AppData) => commit(nextData),
+    [commit],
+  );
+
   const restoreDemoData = useCallback(() => {
     try {
       const initialData = localAcademicRepository.reset();
@@ -169,6 +182,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     updateEvaluation,
     deleteEvaluation,
     updateStudent,
+    updateAvailability,
+    replaceData,
     restoreDemoData,
   };
 

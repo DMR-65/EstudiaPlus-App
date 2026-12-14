@@ -9,6 +9,7 @@ export function createMockEvaluations(): Evaluation[] {
   return [
     {
       id: 'eval-tablas',
+      estimatedMinutes: 60,
       title: 'Prueba de tablas de multiplicar',
       description: 'Evaluación escrita de las tablas del 2 al 9 con ejercicios de aplicación.',
       subjectId: 'sub-matematica',
@@ -20,6 +21,7 @@ export function createMockEvaluations(): Evaluation[] {
     },
     {
       id: 'eval-comprension',
+      estimatedMinutes: 45,
       title: 'Control de comprensión lectora',
       description: 'Preguntas de comprensión sobre el texto “El árbol viajero”.',
       subjectId: 'sub-lenguaje',
@@ -32,6 +34,7 @@ export function createMockEvaluations(): Evaluation[] {
     },
     {
       id: 'eval-sistema-solar',
+      estimatedMinutes: 90,
       title: 'Evaluación del sistema solar',
       description: 'Presentación de la maqueta y explicación oral de los planetas.',
       subjectId: 'sub-ciencias',
@@ -43,6 +46,7 @@ export function createMockEvaluations(): Evaluation[] {
     },
     {
       id: 'eval-pueblos',
+      estimatedMinutes: 50,
       title: 'Exposición sobre pueblos originarios',
       description: 'Exposición grupal sobre una cultura originaria y su legado.',
       subjectId: 'sub-historia',
@@ -54,6 +58,7 @@ export function createMockEvaluations(): Evaluation[] {
     },
     {
       id: 'eval-vocabulario',
+      estimatedMinutes: 40,
       title: 'Prueba de vocabulario en inglés',
       description: 'Vocabulario de animales, colores y partes de la casa.',
       subjectId: 'sub-ingles',
@@ -65,6 +70,7 @@ export function createMockEvaluations(): Evaluation[] {
     },
     {
       id: 'eval-expresion',
+      estimatedMinutes: 60,
       title: 'Trabajo de expresión escrita',
       description: 'Escritura de un relato breve a partir de una imagen.',
       subjectId: 'sub-lenguaje',

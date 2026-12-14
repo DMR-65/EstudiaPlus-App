@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>Informe EV3 · Estudia+ · Daniel Molina</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif; color: #0f172a; line-height: 1.55; font-size: 10.5pt; }
+  h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; }
+  h1 { font-size: 28pt; margin: 0 0 10px; }
+  h2 { font-size: 16pt; margin: 26px 0 10px; padding-bottom: 6px; border-bottom: 2px solid #dbeafe; break-after: avoid; }
+  h3 { font-size: 12pt; margin: 16px 0 6px; }
+  p { margin: 6px 0 10px; }
+  ul, ol { margin: 6px 0 12px; padding-left: 20px; }
+  li { margin: 3px 0; }
+  .cover { min-height: 245mm; display: flex; flex-direction: column; justify-content: center; background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; padding: 20mm; border-radius: 10px; page-break-after: always; }
+  .cover p { color: rgba(255,255,255,0.84); font-size: 12pt; margin: 4px 0; }
+  .cover .overline { text-transform: uppercase; letter-spacing: .16em; font-size: 8.5pt; }
+  .cover .meta { margin-top: 22px; font-size: 10pt; }
+  .meta span { display: inline-block; border: 1px solid rgba(255,255,255,0.34); border-radius: 999px; padding: 3px 11px; margin: 4px 6px 0 0; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0 18px; }
+  .kpi { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; background: #f8fafc; }
+  .kpi strong { display: block; font-size: 18pt; color: #1d4ed8; line-height: 1.1; }
+  .kpi span { font-size: 8pt; color: #475569; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 18px; font-size: 8.5pt; }
+  th, td { border: 1px solid #e2e8f0; padding: 5px 7px; vertical-align: top; text-align: left; }
+  th { background: #eff6ff; color: #1e3a8a; }
+  code { background: #f1f5f9; border-radius: 4px; padding: 1px 4px; font-size: 8.5pt; }
+  .note { background: #eff6ff; border-left: 4px solid #2563eb; padding: 9px 13px; border-radius: 0 8px 8px 0; break-inside: avoid; }
+  .warn { background: #fffbeb; border-left: 4px solid #d97706; padding: 9px 13px; border-radius: 0 8px 8px 0; }
+  .muted { color: #64748b; font-size: 8.5pt; }
+  .toc li { margin: 2px 0; }
+  .page-break { page-break-before: always; }
+  .avoid { break-inside: avoid; }
+  footer { margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 8px; color: #64748b; font-size: 8pt; }
+</style>
+</head>
+<body>
+  <section class="cover">
+    <p class="overline">Evaluación 3 · Calidad y seguridad de software</p>
+    <h1>Informe de auditabilidad<br />Estudia+ EV3</h1>
+    <p>Verificación de requisitos, pruebas, controles ISO/IEC 27001:2022 y despliegue Docker.</p>
+    <div class="meta">
+      <p><strong>Autor:</strong> Daniel Molina</p>
+      <p><strong>Entrega:</strong> EV3</p>
+      <p><strong>Fecha:</strong> 2026-12-14</p>
+      <p><strong>Proyecto:</strong> Estudia+ · React + Vite + MUI</p>
+    </div>
+  </section>
+
+  <h2>Índice</h2>
+  <ol class="toc">
+    <li>Resumen ejecutivo</li>
+    <li>Introducción y alcance</li>
+    <li>Metodología de auditoría</li>
+    <li>Cambios implementados en la entrega</li>
+    <li>Resultados de pruebas</li>
+    <li>Evaluación de controles ISO 27001</li>
+    <li>Despliegue y configuración segura</li>
+    <li>Hallazgos, limitaciones y recomendaciones</li>
+    <li>Conclusiones</li>
+    <li>Referencias y anexos</li>
+  </ol>
+
+  <h2>1. Resumen ejecutivo</h2>
+  <p>Estudia+ es una aplicación web local-first para organizar el trabajo académico
+  de estudiantes de enseñanza media y superior. La EV3 convierte la pantalla de
+  inicio en «Hoy», agrega un planificador que reparte minutos reales entre tareas
+  y evaluaciones, integra feriados con Fetch, incorpora navegación inferior móvil,
+  divide el bundle por rutas y añade respaldo JSON validado.</p>
+  <div class="kpis">
+    <div class="kpi"><strong>47/47</strong><span>Pruebas aprobadas</span></div>
+    <div class="kpi"><strong>0</strong><span>Vulnerabilidades altas/críticas</span></div>
+    <div class="kpi"><strong>91</strong><span>Lighthouse rendimiento</span></div>
+    <div class="kpi"><strong>8</strong><span>Controles evaluados</span></div>
+  </div>
+  <p class="note">La entrega cumple los requisitos funcionales y no funcionales del
+  enunciado EV3 dentro del alcance declarado. Los riesgos residuales están
+  aceptados y documentados; las tareas que requieren participación humana
+  (prueba de usabilidad con tres personas, capturas manuales y commits) no se
+  simulan.</p>
+
+  <h2>2. Introducción y alcance</h2>
+  <p>El objetivo de la EV3 es demostrar que el proyecto puede auditarse: requisitos
+  verificables, pruebas suficientes, controles de seguridad justificados,
+  despliegue reproducible y evidencia trazable. El alcance incluye el frontend
+  React, el build servido por nginx y el servicio interno de datos de feriados.</p>
+  <p><strong>Dentro del alcance:</strong> pantalla Hoy; planificador puro;
+  disponibilidad semanal; minutos estimados; feriados remotos; estados de carga,
+  error y vacío; navegación móvil; agenda por defecto; respaldo; Docker en tres
+  niveles; CI; documentación de pruebas y SoA.</p>
+  <p><strong>Fuera del alcance:</strong> autenticación real, backend multiusuario,
+  sincronización en la nube, notificaciones push y datos personales reales.</p>
+
+  <h2>3. Metodología de auditoría</h2>
+  <ol>
+    <li><strong>Fijación de criterios:</strong> se definieron 17 casos y
+    8 controles antes de ejecutar, en JSON versionado.</li>
+    <li><strong>Revisión documental:</strong> enunciado EV3, README, decisiones y
+    arquitectura por capas.</li>
+    <li><strong>Inspección técnica:</strong> código, dependencias, configuración de
+    Docker, nginx y CI.</li>
+    <li><strong>Ejecución:</strong> lint, typecheck, pruebas, build, audit, Docker y
+    Lighthouse móvil.</li>
+    <li><strong>Registro:</strong> resultados en `docs/qa/ejecucion.json`, capturas y
+    anexo autogenerado.</li>
+  </ol>
+  <p>Se siguieron las orientaciones de ISO 19011:2018 para auditoría de sistemas
+  de gestión, adaptadas a un proyecto académico. La objetividad se refuerza con
+  criterios previos, evidencia reproducible y registro de hallazgos desfavorables,
+  aunque el auditor y el autor son la misma persona.</p>
+
+  <h2>4. Cambios implementados en la entrega</h2>
+  <ul>
+    <li><strong>Pantalla Hoy:</strong> saludo, plan del día, minutos disponibles,
+    planificados, libres y excedente; edición de disponibilidad semanal.</li>
+    <li><strong>Planificador puro:</strong> ordena vencidas, luego por fecha y
+    prioridad; reparte minutos sin superar la disponibilidad; informa el excedente;
+    no asigna estudio en feriados.</li>
+    <li><strong>Feriados:</strong> `fetch` configurable, estados loading/success/error,
+    reintento y caché en memoria; Docker sirve los feriados desde un contenedor
+    interno.</li>
+    <li><strong>Minutos estimados:</strong> campos validados con Zod en tareas y
+    evaluaciones, con pruebas de casos inválidos.</li>
+    <li><strong>Responsive:</strong> barra inferior móvil, agenda por defecto en
+    pantallas pequeñas y padding para no tapar contenido.</li>
+    <li><strong>Rendimiento:</strong> rutas diferidas con React.lazy; el bundle
+    principal baja de 1.096.247 bytes a ~73 kB, los vendors se separan en chunks y cada página se carga bajo demanda.</li>
+    <li><strong>Respaldo:</strong> exportación/importación JSON validada y migración
+    de datos versión 1 a versión 2.</li>
+    <li><strong>Perfil local:</strong> se elimina la contraseña simulada; se pide solo
+    un nombre visible y se advierte que no es autenticación real.</li>
+    <li><strong>Dependencias:</strong> Node 22, Vite 6, Vitest 5, React Router 7,
+    Zod 4, React Hook Form 7 y resolvers 7; `npm audit` en 0.</li>
+    <li><strong>Entrega reproducible:</strong> Dockerfile multietapa, compose con
+    web/data, healthchecks, CI y generadores de anexo e informe.</li>
+  </ul>
+
+  <h2>5. Resultados de pruebas</h2>
+  <p>Se ejecutó `npm run test:json` con Node 22. Resultado:
+  <strong>47 de 47 pruebas aprobadas</strong> y
+  0 fallidas. El reporte máquina está en
+  <code>docs/qa/ejecucion.json</code>.</p>
+  <table>
+    <thead><tr><th>ID</th><th>Caso</th><th>Tipo</th><th>Control</th><th>Modo</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>TC-01</td>
+        <td>planificarHoy reparte los minutos disponibles según prioridad y vencimiento</td>
+        <td>unitaria</td>
+        <td>A.8.29</td>
+        <td>Automatizada</td>
+      </tr>
+      <tr>
+        <td>TC-02</td>
+        <td>Sin disponibilidad no se asigna tiempo y todo queda como excedente</td>
+        <td>unitaria</td>
+        <td>A.8.29</td>
+        <td>Automatizada</td>
+      </tr>
+      <tr>
+        <td>TC-03</td>
+        <td>Una actividad vencida recibe prioridad y minutos completos</td>
+        <td>unitaria</td>
+        <td>A.8.29</td>
+        <td>Automatizada</td>
+      </tr>
+      <tr>
+        <td>TC-04</td>
+        <td>Más minutos pendientes que disponibles genera excedente visible</td>
+        <td>unitaria</td>
+        <td>A.8.29</td>
+        <td>Automatizada</td>
+      </tr>
+      <tr>
+        <td>TC-05</td>
+        <td>En feriado el planificador no asigna estudio</td>
+        <td>unitaria</td>
+        <td>A.8.29</td>
+        <td>Automatizada</td>
+      </tr>
+      <tr>
+        <td>TC-06</td>
+        <td>El esquema Zod rechaza minutos estimados inválidos</td>
+        <td>unitaria</td>
+        <td>A.8.29</td>
+        <td>Automatizada</td>
+      </tr>
+      <tr>
+        <td>TC-07</td>
+        <td>Hoy muestra el plan y el feriado cuando el fetch responde</td>
+        <td>integracion</td>
+        <td>A.8.29</td>
+        <td>Automatizada</td>
+      </tr>
+      <tr>
+        <td>TC-08</td>
+        <td>Hoy muestra estado de carga mientras consulta feriados</td>
+        <td>integracion</td>
+        <td>A.8.29</td>
+        <td>Automatizada</td>
+      </tr>
+      <tr>
+        <td>TC-09</td>
+        <td>Un error 401 o 500 de feriados se informa de forma comprensible</td>
+        <td>integracion</td>
+        <td>A.8.29</td>
+        <td>Automatizada</td>
+      </tr>
+      <tr>
+        <td>TC-10</td>
+        <td>La disponibilidad semanal se guarda y alimenta el plan</td>
+        <td>integracion</td>
+        <td>A.8.13</td>
+        <td>Automatizada</td>
+      </tr>
+      <tr>
+        <td>TC-11</td>
+        <td>El respaldo exporta e importa los datos validados</td>
+        <td>integracion</td>
+        <td>A.8.13</td>
+        <td>Automatizada</td>
+      </tr>
+      <tr>
+        <td>TC-12</td>
+        <td>A 360 px aparece la barra inferior y el calendario abre en agenda</td>
+        <td>responsiva / usabilidad</td>
+        <td>A.8.29</td>
+        <td>Automatizada</td>
+      </tr>
+      <tr>
+        <td>TC-13</td>
+        <td>El perfil local no guarda contraseñas y el cierre limpia la sesión</td>
+        <td>seguridad</td>
+        <td>A.5.15 y A.5.34</td>
+        <td>Automatizada</td>
+      </tr>
+      <tr>
+        <td>TC-14</td>
+        <td>npm audit no reporta avisos altos ni críticos</td>
+        <td>seguridad</td>
+        <td>A.8.8</td>
+        <td>Manual</td>
+      </tr>
+      <tr>
+        <td>TC-15</td>
+        <td>Lighthouse móvil cumple los umbrales sobre el build de producción</td>
+        <td>responsiva / usabilidad</td>
+        <td>A.8.29</td>
+        <td>Manual</td>
+      </tr>
+      <tr>
+        <td>TC-16</td>
+        <td>DevTools no muestra secretos ni datos sensibles en red o almacenamiento</td>
+        <td>seguridad</td>
+        <td>A.8.15 y A.5.34</td>
+        <td>Manual</td>
+      </tr>
+      <tr>
+        <td>TC-17</td>
+        <td>Las vistas no desbordan horizontalmente a 360, 768 y 1280 px</td>
+        <td>responsiva / usabilidad</td>
+        <td>A.8.29</td>
+        <td>Manual</td>
+      </tr></tbody>
+  </table>
+  <h3>Pruebas destacadas</h3>
+  <ul>
+    <li>Cinco escenarios del planificador más casos de feriado, sin disponibilidad y
+    actividades completadas.</li>
+    <li>Validación de minutos enteros entre 1 y 1440 y disponibilidad de siete días.</li>
+    <li>Servicio de feriados con 401, 500 y fallo de red.</li>
+    <li>Respaldo válido, migración v1→v2 y archivo corrupto sin pérdida de datos.</li>
+    <li>Prueba responsiva a 360 px con barra inferior y agenda por defecto.</li>
+    <li>Perfil local sin contraseña y limpieza de sesión al salir.</li>
+  </ul>
+  <h3>Lighthouse móvil</h3>
+  <p>Rendimiento <strong>91</strong> (mediana de 3 ejecuciones), accesibilidad <strong>93</strong> y buenas
+  prácticas <strong>96</strong> sobre el build de producción servido por nginx.
+  FCP y LCP 0,7 s; TBT 380 ms; CLS 0. Reporte en
+  <code>docs/evidencias/lighthouse.html</code>.</p>
+
+  <h2>6. Evaluación de controles ISO 27001</h2>
+  <table>
+    <thead><tr><th>Control</th><th>Aplica</th><th>Justificación</th><th>Observación</th><th>Resultado</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>A.5.17</strong><br />Información de autenticación</td>
+        <td>No</td>
+        <td>La aplicación no implementa autenticación real ni almacena contraseñas. El acceso se rotula como «perfil local» y solo guarda un nombre visible para el usuario del dispositivo. Se excluye para no simular un control de seguridad inexistente.</td>
+        <td>No aplica: el perfil local no usa contraseña ni autenticación real.</td>
+        <td>Excluido</td>
+      </tr>
+      <tr>
+        <td><strong>A.5.15</strong><br />Control de acceso</td>
+        <td>Sí</td>
+        <td>El perfil local separa visualmente el uso de la aplicación, pero no impide que otra persona con acceso físico al navegador lea localStorage. Se mitiga con cierre de sesión, aviso de equipo compartido y exportación de respaldo.</td>
+        <td>Verificado: el perfil local no guarda contraseñas y «Salir de este dispositivo» elimina la sesión. Riesgo residual aceptado: acceso físico al navegador.</td>
+        <td>Conformidad</td>
+      </tr>
+      <tr>
+        <td><strong>A.8.24</strong><br />Uso de criptografía</td>
+        <td>Sí</td>
+        <td>No se cifran los datos en reposo: viven en localStorage en texto claro. Para datos académicos ficticios se acepta el riesgo; si se usaran datos personales reales habría que cifrar o migrar a un backend con control de acceso.</td>
+        <td>Los datos académicos ficticios se guardan en texto claro en localStorage. Se acepta el riesgo para la demo; con datos reales se requeriría cifrado o backend con control de acceso.</td>
+        <td>Conformidad con observación</td>
+      </tr>
+      <tr>
+        <td><strong>A.8.13</strong><br />Respaldo de la información</td>
+        <td>Sí</td>
+        <td>La aplicación ofrece exportación e importación de un respaldo JSON validado con comprobaciones de estructura y migración, de modo que el usuario puede conservar sus datos si limpia el navegador o cambia de equipo.</td>
+        <td>Exportación e importación JSON validadas con comprobaciones de estructura; el respaldo inválido se rechaza sin borrar los datos actuales.</td>
+        <td>Conformidad</td>
+      </tr>
+      <tr>
+        <td><strong>A.8.8</strong><br />Gestión de vulnerabilidades técnicas</td>
+        <td>Sí</td>
+        <td>Se ejecuta npm audit, se actualizan dependencias y se integra la revisión en CI. Todo aviso alto o crítico debe quedar corregido o aceptado con justificación y responsable.</td>
+        <td>npm audit: 0 vulnerabilidades. CI ejecuta lint, typecheck, pruebas, build y audit.</td>
+        <td>Conformidad</td>
+      </tr>
+      <tr>
+        <td><strong>A.8.29</strong><br />Pruebas de seguridad</td>
+        <td>Sí</td>
+        <td>El plan de pruebas cubre pruebas unitarias, de integración, responsivas, de seguridad y manuales; se miden accesibilidad y rendimiento con Lighthouse móvil sobre el build de producción.</td>
+        <td>47/47 pruebas automatizadas en verde, prueba responsiva a 360 px y Lighthouse móvil: rendimiento 91, accesibilidad 93, buenas prácticas 96.</td>
+        <td>Conformidad</td>
+      </tr>
+      <tr>
+        <td><strong>A.5.34</strong><br />Privacidad y protección de datos personales</td>
+        <td>Sí</td>
+        <td>La arquitectura es local-first: los datos no se envían a un servidor y los datos de demostración son ficticios. El único fetch externo consulta feriados públicos sin enviar información del estudiante.</td>
+        <td>Arquitectura local-first; el único fetch externo consulta feriados públicos sin enviar datos del estudiante. Datos de demostración ficticios.</td>
+        <td>Conformidad</td>
+      </tr>
+      <tr>
+        <td><strong>A.8.9</strong><br />Gestión de la configuración</td>
+        <td>Sí</td>
+        <td>La configuración se separa en variables de entorno versionadas en .env.example; Docker fija versiones de imagen, usa usuario no root y healthchecks, y el compose separa aplicación y datos.</td>
+        <td>Dockerfile multi-etapa con nginx no root, compose con web/data, healthchecks, read-only, cap_drop y .env.example versionado. Validado con docker compose up.</td>
+        <td>Conformidad</td>
+      </tr></tbody>
+  </table>
+  <p class="warn">A.5.17 se excluye porque no existe autenticación real. Declararlo
+  aplicable sería un control ficticio; en su lugar se documenta el perfil local y
+  el riesgo de acceso físico. A.8.24 queda en conformidad con observación: los
+  datos ficticios se guardan en texto claro y se acepta el riesgo para la demo.</p>
+
+  <h2>7. Despliegue y configuración segura</h2>
+  <p>El despliegue usa tres niveles:</p>
+  <ol>
+    <li><strong>Nivel 1:</strong> imagen estática multietapa con Node 22 y nginx sin
+    privilegios.</li>
+    <li><strong>Nivel 2:</strong> `compose.yaml` agrega el servicio `data` con los
+    feriados, sin publicar su puerto al host.</li>
+    <li><strong>Nivel 3:</strong> nginx proxya `/api/feriados/`, healthchecks,
+    `read_only`, `cap_drop: ALL`, `no-new-privileges` y cabeceras de seguridad
+    (CSP, X-Frame-Options, Referrer-Policy, Permissions-Policy).</li>
+  </ol>
+  <p>Validación local: `docker compose up -d --build`; ambos servicios quedaron
+  `healthy`; `/healthz` respondió `ok`; `/api/feriados/2026/CL` devolvió los 18
+  feriados de Chile 2026. Ver `docs/qa/evidencias/docker.md`.</p>
+  <p>La configuración se documenta en `.env.example`; `.env` está ignorado. No hay
+  secretos en el repositorio ni en la imagen.</p>
+
+  <h2>8. Hallazgos, limitaciones y recomendaciones</h2>
+  <table>
+    <thead><tr><th>Hallazgo</th><th>Riesgo</th><th>Tratamiento</th><th>Estado</th></tr></thead>
+    <tbody>
+      <tr><td>Datos académicos ficticios en localStorage sin cifrar.</td><td>Bajo en demo</td><td>Aceptar y documentar; con datos reales usar cifrado o backend con control de acceso.</td><td>Cerrado con observación</td></tr>
+      <tr><td>Perfil local sin autenticación.</td><td>Medio en equipo compartido</td><td>Salida explícita, aviso de almacenamiento local y datos ficticios.</td><td>Mitigado</td></tr>
+      <tr><td>Dependencia externa de feriados.</td><td>Bajo</td><td>Estados de error, reintento y plan local sin feriados.</td><td>Mitigado</td></tr>
+      <tr><td>Prueba de usabilidad y capturas 768/1280 pendientes.</td><td>Bajo</td><td>Completar con tres participantes y adjuntar evidencia antes de entregar.</td><td>Pendiente del autor</td></tr>
+    </tbody>
+  </table>
+  <h3>Recomendaciones</h3>
+  <ul>
+    <li>Migrar a un backend con autenticación real si se usarán datos personales.</li>
+    <li>Cifrar el almacenamiento local o usar IndexedDB con una clave derivada.</li>
+    <li>Agregar monitoreo de disponibilidad del servicio de feriados.</li>
+    <li>Mantener la auditoría de dependencias y la rotación de versiones en CI.</li>
+  </ul>
+
+  <h2>9. Conclusiones</h2>
+  <p>La EV3 deja a Estudia+ en un estado verificable: los requisitos centrales
+  están implementados, las pruebas cubren los escenarios críticos, los controles
+  de seguridad están justificados y el despliegue es reproducible. La decisión más
+  importante fue reducir alcance con criterio: priorizar Hoy y el planificador,
+  retirar la autenticación simulada y los gráficos, y convertir el login en un
+  perfil local honesto. Esa reducción disminuye la superficie de ataque y mejora
+  la claridad del producto.</p>
+  <p>El proyecto no está libre de riesgos: el almacenamiento local en texto claro
+  y el perfil sin autenticación son aceptables solo para datos ficticios. Con
+  datos reales, la arquitectura debería incorporar backend, control de acceso y
+  cifrado. La autoauditoría es honesta sobre esa limitación y no declara controles
+  que no existen.</p>
+
+  <h2>10. Referencias y anexos</h2>
+  <ul>
+    <li>ISO/IEC 27001:2022, Anexo A.</li>
+    <li>ISO 19011:2018, directrices para auditorías de sistemas de gestión.</li>
+    <li>COBIT 2019, objetivos BAI02, BAI03, BAI06, BAI07 y MEA02.</li>
+    <li>OWASP Top 10 y OWASP ASVS como referencia de verificación.</li>
+    <li><code>docs/anexo-ev3.html</code>: anexo de evidencia autogenerado.</li>
+    <li><code>docs/qa/plan-pruebas.json</code> y <code>docs/qa/soa.json</code>: criterios fijados.</li>
+    <li><code>docs/qa/ejecucion.json</code>: resultados de Vitest.</li>
+    <li><code>docs/qa/evidencias/</code>: audit, Docker, Lighthouse, responsive y DevTools.</li>
+    <li><code>docs/decisiones.md</code>: ADR de alcance y seguridad.</li>
+  </ul>
+
+  <h2>Declaración de uso de IA</h2>
+  <p>Se usó asistencia de IA para revisar el enunciado, proponer arquitectura,
+  redactar borradores de código y documentación. El autor ejecutó y validó cada
+  cambio con lint, typecheck, pruebas, build, Docker y Lighthouse, y asume la
+  responsabilidad del contenido final.</p>
+
+  <footer>Informe generado por <code>npm run docs:report</code> · Estudia+ EV3 · 2026-12-14</footer>
+</body>
+</html>

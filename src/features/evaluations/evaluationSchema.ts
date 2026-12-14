@@ -1,5 +1,9 @@
 import { z } from 'zod';
 import { EVALUATION_STATUSES, EVALUATION_TYPES } from '@/types';
+import {
+  MAX_ACTIVITY_MINUTES,
+  MIN_ACTIVITY_MINUTES,
+} from '@/utils/constants';
 
 const dateField = z
   .string()
@@ -45,15 +49,20 @@ export const evaluationSchema = z
       .max(500, 'Máximo 500 caracteres.'),
     subjectId: z.string().min(1, 'Selecciona una asignatura.'),
     type: z.enum(EVALUATION_TYPES, {
-      errorMap: () => ({ message: 'Selecciona un tipo de evaluación.' }),
+      message: 'Selecciona un tipo de evaluación.',
     }),
     date: dateField,
     weighting: optionalPercent,
     maxScore: optionalPositiveNumber,
     grade: optionalGrade,
     status: z.enum(EVALUATION_STATUSES, {
-      errorMap: () => ({ message: 'Selecciona un estado.' }),
+      message: 'Selecciona un estado.',
     }),
+    estimatedMinutes: z
+      .number({ error: 'Ingresa los minutos estimados.' })
+      .int('Usa un número entero de minutos.')
+      .min(MIN_ACTIVITY_MINUTES, `Mínimo ${MIN_ACTIVITY_MINUTES} minutos.`)
+      .max(MAX_ACTIVITY_MINUTES, `Máximo ${MAX_ACTIVITY_MINUTES} minutos.`),
   })
   .superRefine((values, context) => {
     if (values.status === 'programada' && values.grade.trim() !== '') {

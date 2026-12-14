@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -15,11 +15,14 @@ import {
   BookOpenCheck,
   CalendarClock,
   Clock3,
+  Download,
   GraduationCap,
   Mail,
   Pencil,
   RotateCcw,
   School,
+  ShieldCheck,
+  Upload,
   UserRound,
   UsersRound,
   X,
@@ -32,6 +35,11 @@ import { SectionCard } from '@/components/common/SectionCard';
 import { useFeedback } from '@/components/feedback/FeedbackProvider';
 import { useAppData } from '@/features/app-data/AppDataContext';
 import { studentSchema } from '@/features/student-profile/studentSchema';
+import {
+  BackupError,
+  downloadBackup,
+  readBackupFile,
+} from '@/services/backup.service';
 import type { StudentFormValues } from '@/features/student-profile/studentSchema';
 import { SHIFTS } from '@/types';
 import type { ReactNode } from 'react';
@@ -72,10 +80,11 @@ function InfoRow({ icon, label, value }: InfoRowProps) {
 }
 
 export function ProfilePage() {
-  const { data, updateStudent, restoreDemoData } = useAppData();
+  const { data, updateStudent, restoreDemoData, replaceData } = useAppData();
   const { notify } = useFeedback();
   const [editing, setEditing] = useState(false);
   const [restoreOpen, setRestoreOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const { student } = data;
 
   const {
@@ -111,6 +120,35 @@ export function ProfilePage() {
     if (success) {
       notify('Perfil actualizado correctamente.');
       setEditing(false);
+    }
+  };
+
+  const handleExport = () => {
+    downloadBackup(data);
+    notify('Respaldo descargado. Guárdalo en un lugar seguro.');
+  };
+
+  const handleImportFile = async (file: File | undefined) => {
+    if (!file) {
+      return;
+    }
+
+    try {
+      const imported = await readBackupFile(file);
+      if (replaceData(imported)) {
+        notify('Respaldo importado correctamente.');
+      }
+    } catch (error) {
+      notify(
+        error instanceof BackupError
+          ? error.message
+          : 'No se pudo importar el respaldo. Tus datos actuales no se modificaron.',
+        'error',
+      );
+    } finally {
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
     }
   };
 
@@ -385,6 +423,50 @@ export function ProfilePage() {
                   label="Jornada"
                   value={student.shift}
                 />
+              </Stack>
+            </SectionCard>
+
+            <SectionCard
+              title="Respaldo y privacidad"
+              subtitle="Exporta o restaura tus datos locales"
+            >
+              <Stack spacing={1.75}>
+                <Typography variant="body2" color="text.secondary">
+                  El respaldo es un archivo JSON con tu perfil, asignaturas, tareas,
+                  evaluaciones y disponibilidad. Puedes importarlo en este u otro
+                  dispositivo.
+                </Typography>
+                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25}>
+                  <Button
+                    variant="outlined"
+                    startIcon={<Download size={17} />}
+                    onClick={handleExport}
+                  >
+                    Exportar respaldo
+                  </Button>
+                  <Button
+                    variant="outlined"
+                    startIcon={<Upload size={17} />}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    Importar respaldo
+                  </Button>
+                </Stack>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="application/json,.json"
+                  hidden
+                  aria-label="Seleccionar archivo de respaldo"
+                  onChange={(event) => void handleImportFile(event.target.files?.[0])}
+                />
+                <Stack direction="row" spacing={1} alignItems="flex-start">
+                  <ShieldCheck size={15} color="#059669" style={{ marginTop: 2 }} />
+                  <Typography variant="caption" color="text.secondary">
+                    No guardamos contraseñas ni enviamos tus datos académicos a un
+                    servidor. El único servicio externo consulta feriados públicos.
+                  </Typography>
+                </Stack>
               </Stack>
             </SectionCard>
 
